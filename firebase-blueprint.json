@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Public profile information for a user",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "bio": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["displayName", "createdAt"]
+    },
+    "Work": {
+      "title": "Creative Work",
+      "description": "A shared poem, slam or drama piece",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "type": { "enum": ["poetry", "slam", "drama"] },
+        "createdAt": { "type": "number" },
+        "likes": { "type": "number" },
+        "isPublic": { "type": "boolean" }
+      },
+      "required": ["title", "content", "authorId", "authorName", "type", "createdAt", "likes", "isPublic"]
+    },
+    "Comment": {
+      "title": "Work Comment",
+      "description": "A comment left on a shared work",
+      "type": "object",
+      "properties": {
+        "workId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["workId", "authorId", "authorName", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/works/{workId}": {
+      "schema": "Work",
+      "description": "Public creative works"
+    },
+    "/works/{workId}/comments/{commentId}": {
+      "schema": "Comment",
+      "description": "Comments on a specific work"
+    }
+  }
+}

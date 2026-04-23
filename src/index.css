@@ -1,0 +1,65 @@
+@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;700&family=JetBrains+Mono:wght@100..800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Libre Baskerville", serif;
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-theater-black: #0c0c0c;
+  --color-theater-surface: #141414;
+  --color-theater-card: #161616;
+  --color-theater-amber: #d97706; /* amber-600 */
+  --color-theater-gold: #f59e0b; /* amber-500 */
+  --color-theater-ink: #cbd5e1; /* slate-300 */
+  --color-theater-muted: #64748b; /* slate-500 */
+  --color-theater-crimson: #991b1b; /* red-800 */
+}
+
+@layer base {
+  body {
+    @apply bg-theater-black text-theater-ink font-sans;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-serif;
+  }
+}
+
+.curtain-gradient {
+  @apply bg-theater-surface border-r border-amber-900/20;
+}
+
+.gold-border {
+  border: 1px solid theme('colors.amber.900 / 30%');
+}
+
+.parchment-texture {
+  background: radial-gradient(circle at top right, #1a1a1a 0%, #0c0c0c 100%);
+}
+
+.glass-moliere {
+  background: #161616;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.mask-fade-bottom {
+  mask-image: linear-gradient(to bottom, black 0%, black 70%, transparent 100%);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: theme('colors.amber.950 / 30%');
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: theme('colors.amber.700 / 50%');
+}

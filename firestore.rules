@@ -1,0 +1,105 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAuthor(data) {
+      return isSignedIn() && request.auth.uid == data.authorId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Entity Validations ---
+
+    function isValidUser(data) {
+      return data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 50
+             && (data.get('bio', '') is string && data.get('bio', '').size() <= 500)
+             && (data.get('photoURL', '') is string && data.get('photoURL', '').size() <= 1000)
+             && data.createdAt is number;
+    }
+
+    function isValidWork(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 200
+             && data.content is string && data.content.size() > 0 && data.content.size() <= 50000
+             && data.authorId == request.auth.uid
+             && data.authorName is string && data.authorName.size() > 0
+             && data.type in ['poetry', 'slam', 'drama']
+             && data.createdAt is number
+             && data.likes is int && data.likes == 0
+             && data.isPublic is bool;
+    }
+
+    function isValidWorkUpdate(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 200
+             && data.content is string && data.content.size() > 0 && data.content.size() <= 50000
+             && data.isPublic is bool;
+    }
+
+    function isValidComment(data) {
+      return data.workId is string && data.workId.size() > 0
+             && data.text is string && data.text.size() > 0 && data.text.size() <= 1000
+             && data.authorId == request.auth.uid
+             && data.authorName is string
+             && data.createdAt is number;
+    }
+
+    // --- Routes ---
+
+    match /users/{userId} {
+      allow get: if true;
+      allow create: if isOwner(userId) && isValidUser(incoming()) && incoming().createdAt == request.time.toMillis();
+      allow update: if isOwner(userId) && isValidUser(incoming()) 
+                     && incoming().createdAt == existing().createdAt;
+    }
+
+    match /works/{workId} {
+      allow get: if true;
+      allow list: if incoming().get('isPublic', true) == true; // Simplified for MVP community
+      
+      allow create: if isSignedIn() && isValidWork(incoming()) 
+                    && incoming().createdAt == request.time.toMillis()
+                    && isValidId(workId);
+      
+      allow update: if (isAuthor(existing()) 
+                        && isValidWorkUpdate(incoming())
+                        && incoming().authorId == existing().authorId
+                        && incoming().createdAt == existing().createdAt
+                        && incoming().likes == existing().likes
+                        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'isPublic']))
+                    || (isSignedIn() && incoming().diff(existing()).affectedKeys().hasOnly(['likes']) 
+                        && incoming().likes == existing().likes + 1); // Simple link increment
+      
+      allow delete: if isAuthor(existing());
+
+      match /comments/{commentId} {
+        allow list: if true;
+        allow create: if isSignedIn() && isValidComment(incoming()) 
+                      && incoming().createdAt == request.time.toMillis()
+                      && exists(/databases/$(database)/documents/works/$(workId));
+        allow delete: if isAuthor(existing());
+      }
+    }
+  }
+}
